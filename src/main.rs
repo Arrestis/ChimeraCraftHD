@@ -1600,7 +1600,8 @@ fn default_preset_rows() -> Vec<PresetRow> {
     const TGT2: &str = "Target Bitrate (2-Pass)";
     vec![
         g("User Presets & Groups", 0, true),
-        g("System Presets", 0, true),
+        // Starts closed: the arrow beside it opens it.
+        g("System Presets", 0, false),
         // ---- Audio Only (collapsed in the captured window) ----
         g("Audio Only", 1, false),
         pf("MP3 Audio 320 kbps", 2, "MP3 Audio", "-", "-", "320 kbps", VBR_HI, "MP3", "Stereo (2.0)", 320, 48000),
@@ -2363,7 +2364,7 @@ impl App {
         }
         if test_presets {
             for row in app.preset_rows.iter_mut() {
-                if row.name == "Blu-ray" || row.name == "DVD" || row.name == "DVD & Blu-ray" {
+                if row.name == "System Presets" || row.name == "Blu-ray" || row.name == "DVD" || row.name == "DVD & Blu-ray" {
                     row.expanded = true;
                 }
             }

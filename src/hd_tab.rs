@@ -171,6 +171,13 @@ mod tests {
     }
 
     #[test]
+    fn system_presets_start_closed() {
+        let a = app();
+        let row = a.preset_rows.iter().find(|r| r.name == "System Presets").unwrap();
+        assert!(!row.expanded);
+    }
+
+    #[test]
     fn dropped_files_go_to_the_tab_that_is_showing() {
         let f = wav("drop");
         let ctx = egui::Context::default();

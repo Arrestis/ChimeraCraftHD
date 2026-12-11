@@ -1,0 +1,4 @@
+# Windows: build Microsoft's C runtime into the program, so it starts on a
+# fresh Windows 10 or 11 without the "Visual C++ Redistributable".
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

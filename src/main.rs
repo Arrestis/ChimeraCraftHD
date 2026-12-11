@@ -38,7 +38,7 @@ fn unix_millis() -> u128 {
 
 // ---------- argument ----------
 #[derive(Parser, Debug)]
-#[command(name = "MediacraftHD")]
+#[command(name = "ChimeraCraftHD", version)]
 struct Args {
     /// Save a picture of the window to this PNG after about 120 frames, then exit.
     #[arg(long)]
@@ -2811,7 +2811,7 @@ impl App {
         std::thread::spawn(move || {
             let msg = match tool_command(exe).args(&args).output() {
                 Ok(out) if out.status.success() => {
-                    "The installer finished. MediacraftHD is checking for FFmpeg again..."
+                    "The installer finished. ChimeraCraftHD is checking for FFmpeg again..."
                         .to_string()
                 }
                 Ok(out) => {
@@ -4743,7 +4743,7 @@ fn authoring_manifest_text(job: &Job, duration_secs: f32) -> String {
         }
     }
     format!(
-        "MediacraftHD authoring export for {target}\n\
+        "ChimeraCraftHD authoring export for {target}\n\
          ======================================\n\
          Source: {src}\n\
          Video: {video}  ({fmt}, {w}x{h}, {fps}, {vbr} kbps)\n\
@@ -7784,7 +7784,7 @@ fn write_preview_file(dst_path: &str, header: &str, target: u64) -> bool {
 
 fn preview_header(job: &Job, target: u64, extra: &str) -> String {
     format!(
-        "MediacraftHD preview output (ffmpeg was not found, so this file was not really converted).\n\
+        "ChimeraCraftHD preview output (ffmpeg was not found, so this file was not really converted).\n\
          Source: {}\n\
          Requested: {} {}x{} {} at {} kbps video / {} kbps audio\n\
          Estimated encoded size: {} bytes\n\
@@ -8049,7 +8049,7 @@ fn pill_text(ui: &egui::Ui, center: egui::Pos2, text: &str, max_width: f32, pal:
 // ---------- the program's picture ----------
 // The picture the person attached, carried inside the program so it is
 // always there (no separate file needed next to the program).
-const LOGO_JPEG: &[u8] = include_bytes!("../assets/mediacrafthd.jpg");
+const LOGO_JPEG: &[u8] = include_bytes!("../assets/chimeracrafthd.jpg");
 
 /// Decode the attached picture to plain RGBA pixels, for the window icon
 /// and the About window. None when the picture cannot be read.
@@ -8229,7 +8229,7 @@ mod win_icon {
                 return;
             };
             let stamp = format!("{} {}", env!("CARGO_PKG_VERSION"), exe.display());
-            let dir = std::path::Path::new(&base).join("MediacraftHD");
+            let dir = std::path::Path::new(&base).join("ChimeraCraftHD");
             let file = dir.join("icon-refreshed.txt");
             if std::fs::read_to_string(&file).map(|s| s == stamp).unwrap_or(false) {
                 return;
@@ -8721,7 +8721,7 @@ fn draw_splash(ui: &mut egui::Ui, pal: &Palette, time: f32, logo: Option<&egui::
     painter.text(
         egui::pos2(rect.center().x, rect.top() + rect.height() * 0.61),
         Align2::CENTER_CENTER,
-        "MediacraftHD",
+        "ChimeraCraftHD",
         FontId::proportional(30.0),
         Color32::from_rgb(0xea, 0xf4, 0xff),
     );
@@ -8791,17 +8791,17 @@ fn settings_dir() -> Option<PathBuf> {
         return Some(PathBuf::from(dir));
     }
     if cfg!(test) {
-        return Some(std::env::temp_dir().join(format!("mediacrafthd_test_{}", std::process::id())));
+        return Some(std::env::temp_dir().join(format!("chimeracrafthd_test_{}", std::process::id())));
     }
     let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty()).map(PathBuf::from);
     if cfg!(target_os = "windows") {
-        var("APPDATA").map(|d| d.join("MediacraftHD"))
+        var("APPDATA").map(|d| d.join("ChimeraCraftHD"))
     } else if cfg!(target_os = "macos") {
-        var("HOME").map(|d| d.join("Library/Application Support/MediacraftHD"))
+        var("HOME").map(|d| d.join("Library/Application Support/ChimeraCraftHD"))
     } else {
         var("XDG_CONFIG_HOME")
             .or_else(|| var("HOME").map(|d| d.join(".config")))
-            .map(|d| d.join("mediacrafthd"))
+            .map(|d| d.join("chimeracrafthd"))
     }
 }
 
@@ -9062,12 +9062,12 @@ fn main() -> eframe::Result<()> {
     // window (eframe applies it automatically once this is on).
     native_options.follow_system_theme = true;
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("MediacraftHD")
+        .with_title("ChimeraCraftHD")
         // Linux: the Wayland app id / X11 WM_CLASS must equal the desktop
-        // entry name (mediacrafthd.desktop, StartupWMClass=mediacrafthd),
+        // entry name (chimeracrafthd.desktop, StartupWMClass=chimeracrafthd),
         // or the dock and taskbar can't match the window to its icon and
         // show a generic one instead.
-        .with_app_id("mediacrafthd")
+        .with_app_id("chimeracrafthd")
         // Standard OS title bar (system colours and buttons), matching the
         // OS light/dark theme just like any other Windows window.
         .with_decorations(true)
@@ -9134,7 +9134,7 @@ fn main() -> eframe::Result<()> {
         app.start_queue();
     }
     eframe::run_native(
-        "MediacraftHD",
+        "ChimeraCraftHD",
         native_options,
         Box::new(move |cc| {
             let mut style = (*cc.egui_ctx.style()).clone();
@@ -9541,7 +9541,7 @@ impl App {
                         ui.menu_button(self.t("Interface language"), |ui| {
                             self.language_picker(ui);
                         });
-                        if ui.button(self.t("About MediacraftHD...")).clicked() {
+                        if ui.button(self.t("About ChimeraCraftHD...")).clicked() {
                             self.about_open = true;
                             ui.close_menu();
                         }
@@ -11328,7 +11328,7 @@ impl App {
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                     if self.ffmpeg_available {
                         ui.label(format!(
-                            "FFmpeg found{} - MediacraftHD converts files for real.",
+                            "FFmpeg found{} - ChimeraCraftHD converts files for real.",
                             self.ffmpeg_path
                                 .as_deref()
                                 .map(|p| format!(" at {}", p))
@@ -11336,7 +11336,7 @@ impl App {
                         ));
                     } else {
                         ui.label(
-                            "FFmpeg was not found on this computer yet, so MediacraftHD is running in preview mode: the queue, presets and progress work, but finished files are placeholders. Install FFmpeg (free) to convert for real - pick any way below.",
+                            "FFmpeg was not found on this computer yet, so ChimeraCraftHD is running in preview mode: the queue, presets and progress work, but finished files are placeholders. Install FFmpeg (free) to convert for real - pick any way below.",
                         );
                     }
                     ui.add_space(8.0);
@@ -11408,7 +11408,7 @@ impl App {
             return;
         }
         let mut open = self.about_open;
-        egui::Window::new("About MediacraftHD")
+        egui::Window::new("About ChimeraCraftHD")
             .open(&mut open)
             .resizable(true)
             .default_size(Vec2::new(450.0, 520.0))
@@ -11424,7 +11424,7 @@ impl App {
                             &rgba,
                         );
                         self.logo_texture = Some(ctx.load_texture(
-                            "mediacrafthd-logo",
+                            "chimeracrafthd-logo",
                             img,
                             egui::TextureOptions::LINEAR,
                         ));
@@ -11437,10 +11437,10 @@ impl App {
                     )));
                     ui.add_space(4.0);
                 }
-                ui.label("MediacraftHD — queue, presets and watch folders for converting audio and video.");
+                ui.label("ChimeraCraftHD — queue, presets and watch folders for converting audio and video.");
                 ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
                 ui.add_space(4.0);
-                ui.label("Licence: GNU General Public License v3 or later (GPL-3.0-or-later). MediacraftHD is free software: you may share and change it under those terms. It comes with NO WARRANTY. The full licence text (LICENSE) is included with every download.");
+                ui.label("Licence: GNU General Public License v3 or later (GPL-3.0-or-later). ChimeraCraftHD is free software: you may share and change it under those terms. It comes with NO WARRANTY. The full licence text (LICENSE) is included with every download.");
                 ui.hyperlink_to("Read the GPL v3 online", "https://www.gnu.org/licenses/gpl-3.0.html");
                 ui.add_space(6.0);
                 ui.label("How to use:");
@@ -11657,7 +11657,7 @@ impl App {
                 for (i, t) in times.iter().enumerate() {
                     text.push_str(&format!("CHAPTER{:02}={}\nCHAPTER{:02}NAME=Chapter {}\n", i + 1, muxer::fmt_clock(*t, true), i + 1, i + 1));
                 }
-                let p = std::env::temp_dir().join(format!("mediacrafthd_chapters_{}_{}.txt", std::process::id(), unix_millis()));
+                let p = std::env::temp_dir().join(format!("chimeracrafthd_chapters_{}_{}.txt", std::process::id(), unix_millis()));
                 if std::fs::write(&p, text).is_ok() {
                     job.chapters = p.to_string_lossy().to_string();
                 }
@@ -11803,9 +11803,9 @@ impl App {
         self.mx.iso.output = out.clone();
         let (disc, sectors, layers) = muxer::DISC_TYPES[self.mx.iso.disc.min(muxer::DISC_TYPES.len() - 1)];
         let sheet = serde_json::json!({
-            "format": "mediacrafthd-disccraft-handoff",
+            "format": "chimeracrafthd-disccraft-handoff",
             "version": 1,
-            "created_by": format!("MediacraftHD {}", env!("CARGO_PKG_VERSION")),
+            "created_by": format!("ChimeraCraftHD {}", env!("CARGO_PKG_VERSION")),
             "action": "bdmv-to-iso",
             "bdmv_folder": f,
             "output_iso": out,
@@ -11865,7 +11865,7 @@ impl App {
         let mut new_sel_track: Option<(usize, usize)> = None;
         let border = Stroke::new(1.0, pal.border);
 
-        egui::Window::new("MediacraftHD Muxer")
+        egui::Window::new("ChimeraCraftHD Muxer")
             .id(egui::Id::new("muxer_window"))
             .open(&mut open)
             // A fixed size that always fits on screen, so nothing inside
@@ -12187,7 +12187,7 @@ impl App {
                                 }
                                 5 => {
                                     // ---- About tab ----
-                                    ui.label(egui::RichText::new("MediacraftHD Muxer").size(15.0).strong().color(pal.text));
+                                    ui.label(egui::RichText::new("ChimeraCraftHD Muxer").size(15.0).strong().color(pal.text));
                                     ui.add_space(4.0);
                                     ui.label("Puts video, sound and subtitle tracks from several files together into one file, splits and cuts files, joins parts back together and takes files apart into their tracks. Every track is copied as it is, so nothing loses quality.");
                                     ui.add_space(6.0);
@@ -12198,13 +12198,13 @@ impl App {
                                     ui.label(egui::RichText::new("On this computer").strong());
                                     ui.label(match &self.mx.tsmuxer {
                                         Some(p) => format!("- tsMuxeR: found ({})", p.display()),
-                                        None => "- tsMuxeR: not found (put tsMuxeR next to MediacraftHD, install it, or set TSMUXER_PATH)".to_string(),
+                                        None => "- tsMuxeR: not found (put tsMuxeR next to ChimeraCraftHD, install it, or set TSMUXER_PATH)".to_string(),
                                     });
                                     ui.label(if self.ffmpeg_available { "- ffmpeg: found" } else { "- ffmpeg: not found (Help > Install FFmpeg)" });
                                 }
                                 _ => {
                                     // ---- BDMV folder -> ISO tab ----
-                                    ui.label(egui::RichText::new("Turn a finished Blu-ray folder (BDMV, and CERTIFICATE if present) into a disc image, then burn it. Menus and every stream are kept exactly as they are - nothing is muxed again. MediacraftHD prepares the job and DiscCraft builds and burns the ISO.").size(11.5).color(pal.muted));
+                                    ui.label(egui::RichText::new("Turn a finished Blu-ray folder (BDMV, and CERTIFICATE if present) into a disc image, then burn it. Menus and every stream are kept exactly as they are - nothing is muxed again. ChimeraCraftHD prepares the job and DiscCraft builds and burns the ISO.").size(11.5).color(pal.muted));
                                     ui.add_space(6.0);
                                     let field_w = (ui.available_width() - 160.0 - 120.0).max(240.0);
                                     egui::Grid::new("mx_iso_grid").num_columns(3).spacing([10.0, 8.0]).show(ui, |ui| {

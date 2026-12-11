@@ -20,6 +20,13 @@ pub fn window_arguments() -> Vec<OsString> {
     let mut args = std::env::args_os();
     let me = args.next().unwrap_or_default();
     let rest: Vec<OsString> = args.collect();
+    // Only development builds, the ones compared with the original, start
+    // in two steps. Downloads open their window directly: an AppImage or a
+    // Mac app would otherwise vanish from under its own window.
+    if !cfg!(debug_assertions) {
+        let skip = rest.first().is_some_and(|a| a == WINDOW) as usize;
+        return std::iter::once(me).chain(rest.into_iter().skip(skip)).collect();
+    }
     match rest.first().map(|a| a.to_string_lossy().into_owned()) {
         Some(a) if a == WINDOW => std::iter::once(me).chain(rest.into_iter().skip(1)).collect(),
         // The original ignores its arguments and stays silent.

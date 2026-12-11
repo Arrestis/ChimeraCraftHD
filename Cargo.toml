@@ -1,11 +1,11 @@
 [package]
-name = "mediacrafthd"
-version = "1.0.1"
+name = "chimeracrafthd"
+version = "1.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
 publish = false
-repository = "https://github.com/Arrestis/MediacraftHD"
-description = "MediacraftHD: a media encoder with an HD audio suite (DTS-HD, Dolby Atmos) built in"
+repository = "https://github.com/Arrestis/ChimeraCraftHD"
+description = "ChimeraCraftHD: a media encoder with an HD audio suite (DTS-HD, Dolby Atmos) built in"
 
 [workspace]
 members = ["hd-suite"]

@@ -1,4 +1,4 @@
-# MediacraftHD
+# ChimeraCraftHD
 
 A free, open-source media encoder with a DTS-HD and Dolby Atmos audio suite built in. Grown out of
 [ChimeraCraft](https://github.com/Arrestis/ChimeraCraft); written in Rust with [egui](https://github.com/emilk/egui).
@@ -11,18 +11,38 @@ The **HD Audio** tab recreates an HD audio authoring suite: Encoder, Dolby Atmos
 
 Not made or endorsed by DTS or Dolby.
 
-## Run it
+## Download
 
-There's no installer yet: install [Rust](https://rustup.rs), download this repository, and run this in its folder.
-Built and tested on 64-bit Windows only.
+Everything is on the [releases page](https://github.com/Arrestis/ChimeraCraftHD/releases/latest).
+
+| Computer | File ending in |
+|---|---|
+| Windows 10 or 11, most PCs | `windows-x64.msi` (or `.zip`, nothing to install) |
+| Windows 10, 32-bit | `windows-x86.msi` or `.zip` |
+| Windows 11 on ARM (Snapdragon) | `windows-arm64.msi` or `.zip` |
+| Mac, Intel or Apple silicon, macOS 11 or later | `macos-universal.dmg` (smaller ones: `macos-apple-silicon`, `macos-intel`) |
+| Debian, Ubuntu, Mint, Pop!_OS, Raspberry Pi OS | `.deb` |
+| Fedora, RHEL, Rocky, Alma, openSUSE | `.rpm` |
+| Arch, Manjaro, EndeavourOS | `.pkg.tar.zst` |
+| Any other desktop Linux with glibc (not Alpine) | `.AppImage` or `.tar.gz` |
+
+Linux files come for `x64` (most PCs), `x86` (32-bit PCs), `arm64` (64-bit Raspberry Pi and ARM laptops) and `armhf` (32-bit Raspberry Pi 2
+and later). The 32-bit versions can run short of memory on feature-length HD audio.
+
+The programs aren't signed. Windows: choose **More info > Run anyway**. Mac: after the first try, choose **Open Anyway** in System
+Settings > Privacy & Security.
+
+## Build it
+
+With [Rust](https://rustup.rs) installed:
 
     cargo run                     # opens the window
     cargo test --workspace        # all tests
 
-Started with no options, the program opens its window as a separate process, watches it for four seconds and finishes with 0, like
-the DTS launcher. Other options are ignored silently. `mediacrafthd --gui <options>` runs the window directly.
+On Linux, install `libasound2-dev` and `pkg-config` first. A development build started with no options opens its window as a separate
+process and finishes with 0, like the DTS launcher; `--gui <options>` runs the window directly.
 
-FFmpeg is optional, and needed for converting media, Dolby Atmos, other kinds of input file, and real DTS cores.
+[FFmpeg](https://ffmpeg.org) is optional, and needed for converting media, Dolby Atmos, other kinds of input file, and real DTS cores.
 
 ## How the tabs work together
 

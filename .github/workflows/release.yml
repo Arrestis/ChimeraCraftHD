@@ -1,0 +1,202 @@
+name: Release
+
+# Push a version tag (v1.2.3) and every download is built, tested and published.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build again, e.g. v1.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  CARGO_TERM_COLOR: never
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}" }
+      - name: Sound library and screen for tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev xvfb libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcursor1 libxrandr2 libxi6 libx11-xcb1
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release --workspace --locked
+      - name: Open the window and take a picture of it
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release --locked
+          for tab in "" "--hd encoder"; do
+            rm -f shot.png
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 120 xvfb-run -a -s "-screen 0 1600x900x24" target/release/chimeracrafthd --screenshot shot.png $tab
+            file shot.png | grep -q 'PNG image'
+          done
+
+  windows:
+    name: Windows ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: x64, os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { label: x86, os: windows-latest, target: i686-pc-windows-msvc }
+          - { label: arm64, os: windows-11-arm, target: aarch64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}" }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "ChimeraCraftHD-$env:TAG-windows-${{ matrix.label }}"
+          New-Item -ItemType Directory -Force "dist/$name" | Out-Null
+          Copy-Item target/${{ matrix.target }}/release/chimeracrafthd.exe "dist/$name/ChimeraCraftHD.exe"
+          Copy-Item README.md "dist/$name/README.txt"; Copy-Item LICENSE "dist/$name/LICENSE.txt"
+          Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
+          dotnet tool install --global wix --version 5.0.2
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          wix build packaging/windows/ChimeraCraftHD.wxs -arch ${{ matrix.label }} -d Version=$($env:TAG -replace '^v','') -d BinDir=$((Resolve-Path "dist/$name").Path) -o "dist/$name.msi"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with: { name: "windows-${{ matrix.label }}", path: "dist/*.zip\ndist/*.msi", if-no-files-found: error, overwrite: true }
+
+  macos:
+    name: Mac
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}" }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "x86_64-apple-darwin,aarch64-apple-darwin" }
+      - run: cargo build --release --locked --target x86_64-apple-darwin --target aarch64-apple-darwin
+      - name: Pack
+        run: |
+          set -euo pipefail
+          v=${TAG#v}; mkdir -p dist stage
+          for k in "x86_64 intel" "aarch64 apple-silicon"; do
+            set -- $k
+            name="ChimeraCraftHD-$TAG-macos-$2"; mkdir -p "stage/$name"
+            bash packaging/macos/make_app.sh "target/$1-apple-darwin/release/chimeracrafthd" "$v" "stage/$name/ChimeraCraftHD.app"
+            cp README.md "stage/$name/README.txt"; cp LICENSE "stage/$name/LICENSE.txt"
+            tar -czf "dist/$name.app.tar.gz" -C stage "$name"
+          done
+          lipo -create -output universal target/{x86_64,aarch64}-apple-darwin/release/chimeracrafthd
+          lipo universal -verify_arch x86_64 arm64
+          mkdir dmg; bash packaging/macos/make_app.sh universal "$v" dmg/ChimeraCraftHD.app
+          ln -s /Applications dmg/Applications; cp LICENSE dmg/LICENSE.txt
+          out="dist/ChimeraCraftHD-$TAG-macos-universal.dmg"
+          # hdiutil is sometimes busy on the build machines: try again.
+          for n in 1 2 3 4; do hdiutil create -volname ChimeraCraftHD -srcfolder dmg -ov -format UDZO "$out" && break; sleep 10; done
+          hdiutil verify "$out"
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: dist/*, if-no-files-found: error, overwrite: true }
+
+  linux:
+    name: Linux ${{ matrix.label }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: x64, target: x86_64-unknown-linux-gnu }
+          - { label: x86, target: i686-unknown-linux-gnu }
+          - { label: arm64, target: aarch64-unknown-linux-gnu }
+          - { label: armhf, target: armv7-unknown-linux-gnueabihf }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}" }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Packaging tools
+        run: |
+          cargo install cross --version 0.2.5 --locked
+          GOBIN=/usr/local/bin sudo -E env "PATH=$PATH" go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.43.0
+          curl -fsSL --retry 5 -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool && ./appimagetool --appimage-extract >/dev/null && sudo mv squashfs-root /opt/appimagetool && rm appimagetool
+          sudo ln -s /opt/appimagetool/AppRun /usr/local/bin/appimagetool
+      - run: cross build --release --locked --target ${{ matrix.target }}
+        env:
+          PKG_CONFIG_ALLOW_CROSS: "1"
+      - name: Pack
+        run: |
+          bin=target/${{ matrix.target }}/release/chimeracrafthd
+          file $bin; readelf -d $bin | grep NEEDED
+          echo "Newest glibc it needs: $(readelf -V $bin | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
+          bash packaging/linux/package.sh $bin ${{ matrix.label }} "${TAG#v}" dist
+          dpkg-deb -I dist/*.deb; ls -la dist
+      - uses: actions/upload-artifact@v4
+        with: { name: "linux-${{ matrix.label }}", path: dist/*, if-no-files-found: error, overwrite: true }
+
+  # The finished packages have to install, and start, on the real systems.
+  linux-install:
+    name: Installs on ${{ matrix.image }}
+    needs: linux
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "debian:12", cmd: "apt-get update && apt-get install -y ./*.deb" }
+          - { image: "ubuntu:20.04", cmd: "apt-get update && apt-get install -y ./*.deb" }
+          - { image: "ubuntu:24.04", cmd: "apt-get update && apt-get install -y ./*.deb" }
+          - { image: "fedora:latest", cmd: "dnf install -y ./*.rpm" }
+          - { image: "almalinux:9", cmd: "dnf install -y ./*.rpm" }
+          - { image: "opensuse/tumbleweed", cmd: "zypper --non-interactive install --allow-unsigned-rpm ./*.rpm" }
+          - { image: "archlinux:latest", cmd: "pacman -Syu --noconfirm && pacman -U --noconfirm ./*.pkg.tar.zst" }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: linux-x64, path: pkg }
+      - run: docker run --rm -v "$PWD/pkg:/pkg" -w /pkg ${{ matrix.image }} sh -c '${{ matrix.cmd }} && chimeracrafthd --version'
+
+  publish:
+    name: Publish
+    needs: [test, windows, macos, linux, linux-install]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}" }
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Publish the release
+        run: |
+          set -euo pipefail
+          ls -la dist
+          # 3 Windows x 2, 3 Mac, 4 Linux x 5.
+          test "$(ls dist | wc -l)" = 29
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          sed "s/@V@/ChimeraCraftHD-$TAG/g" packaging/release-notes.md > notes.md
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "ChimeraCraftHD $TAG" --notes-file notes.md --verify-tag --draft
+          gh release edit "$TAG" --title "ChimeraCraftHD $TAG" --notes-file notes.md
+          gh release upload "$TAG" dist/* --clobber
+          gh release edit "$TAG" --draft=false --latest

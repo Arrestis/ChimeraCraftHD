@@ -685,7 +685,7 @@ mod tests {
 
     fn temp_dir(tag: &str) -> PathBuf {
         let p = std::env::temp_dir().join(format!(
-            "mediacrafthd-bd-{}-{}",
+            "chimeracrafthd-bd-{}-{}",
             tag,
             std::process::id()
         ));

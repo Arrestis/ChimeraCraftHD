@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ChimeraCraftHD Windows installer (.msi), built with the WiX Toolset v5.
+
+  Build it (from the repository root, after the release cargo build):
+    wix build packaging/windows/ChimeraCraftHD.wxs -arch x64
+      -d Version=1.1.0
+      -d BinDir=(folder holding ChimeraCraftHD.exe, README.txt and LICENSE.txt)
+      -o ChimeraCraftHD-v1.1.0-windows-x64.msi
+
+  The release workflow builds one .msi per Windows architecture
+  (x64, x86, ARM64) the same way.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="ChimeraCraftHD"
+    Manufacturer="ChimeraCraftHD"
+    Version="$(var.Version)"
+    UpgradeCode="{6C338AFF-BB9D-44E6-84B3-2E4E4D6EA315}"
+    Scope="perMachine"
+    Compressed="yes">
+    <MajorUpgrade
+      Schedule="afterInstallInitialize"
+      AllowSameVersionUpgrades="yes"
+      DowngradeErrorMessage="A newer version of ChimeraCraftHD is already installed. Please uninstall it first, or install the newer version." />
+    <MediaTemplate EmbedCab="yes" />
+    <!-- Icon shown in Windows' list of installed apps. (For an .msi the
+         icon's Id must end like the file it stands for: .exe.) -->
+    <Icon Id="ChimeraCraftHD.exe" SourceFile="assets/chimeracrafthd.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ChimeraCraftHD.exe" />
+
+    <!-- "Program Files", or "Program Files (x86)" / plain 32-bit Windows
+         for the x86 installer. -->
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="ChimeraCraftHD">
+        <Component Id="ChimeraCraftHDExeComponent" Guid="{95A04567-E4CA-464A-9C7D-319EC4B9D0A7}">
+          <File Id="ChimeraCraftHDExe" Name="ChimeraCraftHD.exe" Source="$(var.BinDir)\ChimeraCraftHD.exe" KeyPath="yes">
+            <!-- Ordinary shortcuts to the installed ChimeraCraftHD.exe, using
+                 the icon inside it (index 0, the default). They used to be
+                 "advertised" shortcuts, whose icon is a copy Windows keeps
+                 in its Installer folder, under this version's product code,
+                 and deletes on every update - so pinned and copied shortcuts went blank. -->
+            <Shortcut Id="ChimeraCraftHDStartMenu" Name="ChimeraCraftHD" Directory="ProgramMenuChimeraCraftHD" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+            <Shortcut Id="ChimeraCraftHDDesktop" Name="ChimeraCraftHD" Directory="DesktopFolder" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+          </File>
+          <RemoveFolder Id="RemoveChimeraCraftHDMenu" Directory="ProgramMenuChimeraCraftHD" On="uninstall" />
+        </Component>
+        <Component Id="ChimeraCraftHDReadmeComponent" Guid="{042C054A-716E-4339-B743-14F9A5BD77DB}">
+          <File Id="ChimeraCraftHDReadme" Name="README.txt" Source="$(var.BinDir)\README.txt" KeyPath="yes" />
+        </Component>
+        <Component Id="ChimeraCraftHDLicenseComponent" Guid="{60BD5EC9-EA93-4C74-951C-ADD8864B2739}">
+          <File Id="ChimeraCraftHDLicense" Name="LICENSE.txt" Source="$(var.BinDir)\LICENSE.txt" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuChimeraCraftHD" Name="ChimeraCraftHD" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="ChimeraCraftHD" Level="1">
+      <ComponentRef Id="ChimeraCraftHDExeComponent" />
+      <ComponentRef Id="ChimeraCraftHDReadmeComponent" />
+      <ComponentRef Id="ChimeraCraftHDLicenseComponent" />
+    </Feature>
+
+    <!-- After installing or updating, ask Windows to redraw its icons (its
+         own ie4uinit tool; nothing is deleted and failure is ignored). -->
+    <?if $(sys.BUILDARCH) = x86 ?>
+      <?define SysDir = "SystemFolder" ?>
+    <?else?>
+      <?define SysDir = "System64Folder" ?>
+    <?endif?>
+    <CustomAction Id="RefreshIcons" Directory="INSTALLFOLDER" ExeCommand="&quot;[$(var.SysDir)]ie4uinit.exe&quot; -show" Execute="immediate" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RefreshIcons" After="InstallFinalize" Condition="NOT REMOVE=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+
+    <!-- No custom UI tables: Windows Installer shows its own basic
+         progress dialog, and msiexec /qn installs silently. This keeps
+         the build free of extra extensions to download. -->
+  </Package>
+</Wix>

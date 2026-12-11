@@ -516,7 +516,7 @@ pub fn parse_tsmuxer_progress(line: &str) -> Option<f32> {
 /// progress like the other Splitter/Muxer jobs.
 pub fn run_tsmuxer(exe: PathBuf, meta: String, output: String, tx: mpsc::Sender<crate::SplitMsg>) {
     use std::io::Read;
-    let meta_path = std::env::temp_dir().join(format!("mediacrafthd_{}_{}.meta", std::process::id(), crate::unix_millis()));
+    let meta_path = std::env::temp_dir().join(format!("chimeracrafthd_{}_{}.meta", std::process::id(), crate::unix_millis()));
     if let Err(e) = std::fs::write(&meta_path, &meta) {
         let _ = tx.send(crate::SplitMsg::Done(false, format!("Could not write the meta file: {}", e)));
         return;

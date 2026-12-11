@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ChimeraCraftHD
+GenericName=Media Encoder
+Comment=Convert audio and video with a queue and presets, DTS-HD and Dolby Atmos
+Exec=chimeracrafthd
+Icon=chimeracrafthd
+Terminal=false
+Categories=AudioVideo;Video;Audio;
+Keywords=encoder;transcode;video;audio;ffmpeg;
+StartupWMClass=chimeracrafthd

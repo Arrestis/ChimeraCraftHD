@@ -193,7 +193,7 @@ mod tests {
     fn real_ffmpeg_preview_plays_and_keeps_up() {
         let Some(ff) = crate::find_tool("ffmpeg") else { return };
         let probe = crate::find_tool("ffprobe").unwrap_or_default();
-        let src = std::env::temp_dir().join(format!("mediacrafthd_preview_{}.mp4", std::process::id()));
+        let src = std::env::temp_dir().join(format!("chimeracrafthd_preview_{}.mp4", std::process::id()));
         let made = crate::tool_command(&ff)
             .args(["-y", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=60"])
             .args(["-c:v", "mpeg4", "-g", "25"])

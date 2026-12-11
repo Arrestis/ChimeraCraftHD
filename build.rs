@@ -1,4 +1,4 @@
-//! Windows: embed the program icon (assets/mediacrafthd.ico) into
+//! Windows: embed the program icon (assets/chimeracrafthd.ico) into
 //! the built .exe, so Explorer, the taskbar and shortcuts show the
 //! picture instead of a blank/default icon.
 //!
@@ -13,7 +13,7 @@
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=assets/mediacrafthd.ico");
+    println!("cargo:rerun-if-changed=assets/chimeracrafthd.ico");
 
     let target = std::env::var("TARGET").unwrap_or_default();
     if !target.contains("windows") {
@@ -24,7 +24,7 @@ fn main() {
     if out_dir.is_empty() || manifest.is_empty() {
         return;
     }
-    let ico = format!(r"{}\assets\mediacrafthd.ico", manifest);
+    let ico = format!(r"{}\assets\chimeracrafthd.ico", manifest);
     if !std::path::Path::new(&ico).is_file() {
         assert!(
             std::env::var("PROFILE").as_deref() != Ok("release"),
@@ -57,7 +57,7 @@ fn main() {
     {
         Ok(s) if s.success() && std::path::Path::new(&res_file).is_file() => {
             // Cargo wants the binary named: BIN=<linker argument>.
-            let bin = std::env::var("CARGO_BIN_NAME").unwrap_or_else(|_| "mediacrafthd".into());
+            let bin = std::env::var("CARGO_BIN_NAME").unwrap_or_else(|_| "chimeracrafthd".into());
             println!("cargo:rustc-link-arg-bin={}={}", bin, res_file);
         }
         _ => {

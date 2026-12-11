@@ -848,6 +848,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "chimeracrafthd"
+version = "1.1.0"
+dependencies = [
+ "ab_glyph",
+ "clap",
+ "eframe",
+ "egui",
+ "image",
+ "libloading 0.8.9",
+ "serde",
+ "serde_json",
+ "suite",
+ "windows-sys 0.59.0",
+ "winit",
+]
+
+[[package]]
 name = "clang-sys"
 version = "1.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2325,23 +2342,6 @@ checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
 dependencies = [
  "cfg-if",
  "digest",
-]
-
-[[package]]
-name = "mediacrafthd"
-version = "1.0.1"
-dependencies = [
- "ab_glyph",
- "clap",
- "eframe",
- "egui",
- "image",
- "libloading 0.8.9",
- "serde",
- "serde_json",
- "suite",
- "windows-sys 0.59.0",
- "winit",
 ]
 
 [[package]]

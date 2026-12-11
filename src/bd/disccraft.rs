@@ -1,8 +1,8 @@
 //! Hand-off to DiscCraft for burning.
 //!
-//! MediacraftHD makes Blu-ray-compatible files (elementary streams, the
+//! ChimeraCraftHD makes Blu-ray-compatible files (elementary streams, the
 //! tsMuxeR `.meta`, chapters and the authoring manifest) but does not burn
-//! discs. DiscCraft does the burning: after a build, MediacraftHD writes a
+//! discs. DiscCraft does the burning: after a build, ChimeraCraftHD writes a
 //! small `<name>.disccraft.json` hand-off sheet into the output folder that
 //! lists every file and its role, then starts DiscCraft with that sheet (and
 //! the folder) so it can pick up where the encoder left off.
@@ -103,9 +103,9 @@ pub fn write_handoff(project: &BdProject, report: &BdReport) -> Result<PathBuf, 
         return Err("Build the authoring files first - there is nothing to burn yet.".into());
     }
     let sheet = Handoff {
-        format: "mediacrafthd-disccraft-handoff",
+        format: "chimeracrafthd-disccraft-handoff",
         version: 1,
-        created_by: format!("MediacraftHD {}", env!("CARGO_PKG_VERSION")),
+        created_by: format!("ChimeraCraftHD {}", env!("CARGO_PKG_VERSION")),
         action: "burn-bluray",
         project: &project.name,
         disc_name: &project.output.disc_name,

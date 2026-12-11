@@ -160,7 +160,7 @@ impl X264Runtime {
                     let t = CString::new(cfg.tune.as_str()).unwrap_or_default();
                     default_preset(param, p.as_ptr(), t.as_ptr());
                 }
-                for (key, value) in cfg.x264_params(2, "mediacrafthd-pass.log") {
+                for (key, value) in cfg.x264_params(2, "chimeracrafthd-pass.log") {
                     let k = CString::new(key).unwrap();
                     let v = CString::new(value).unwrap();
                     let rc = parse(param, k.as_ptr(), v.as_ptr());

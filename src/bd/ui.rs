@@ -600,7 +600,7 @@ fn output_tab(
         ui.heading("Burn with DiscCraft");
         ui.label(
             RichText::new(
-                "MediacraftHD makes Blu-ray-compatible files but does not burn discs. \
+                "ChimeraCraftHD makes Blu-ray-compatible files but does not burn discs. \
                  Send the finished build to DiscCraft to author and burn it.",
             )
             .small(),

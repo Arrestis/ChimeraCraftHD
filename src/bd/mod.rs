@@ -1,4 +1,4 @@
-//! Blu-ray authoring engine (MediacraftHD).
+//! Blu-ray authoring engine (ChimeraCraftHD).
 //!
 //! Layered so each piece is usable on its own:
 //! - `config`: typed, serde-friendly project settings with a legacy adapter

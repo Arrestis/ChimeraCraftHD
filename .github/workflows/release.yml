@@ -69,6 +69,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: "${{ matrix.target }}" }
       - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: No text windows when it runs
+        if: matrix.label != 'x86'
+        shell: pwsh
+        run: packaging/windows/check-no-console.ps1 target/${{ matrix.target }}/release/chimeracrafthd.exe
       - name: Pack
         shell: pwsh
         run: |

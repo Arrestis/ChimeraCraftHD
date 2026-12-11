@@ -1,5 +1,7 @@
 **ChimeraCraftHD** is the ChimeraCraft media encoder with a DTS-HD and Dolby Atmos audio suite built in. (It was briefly called MediacraftHD.)
 
+Only the program's own window appears: no text windows open while it runs. Every Windows download is checked for this before it's published.
+
 ### Which file do I need?
 
 | Computer | Download |

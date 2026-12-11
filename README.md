@@ -1,9 +1,20 @@
 # MediacraftHD
 
-A media encoder (grown out of [ChimeraCraft](https://github.com/Arrestis/ChimeraCraft)) with a second tab, **HD Audio**: a recreation of an HD audio authoring suite with an
-Encoder, Dolby Atmos, StreamPlayer and StreamTools. Rust and [egui](https://github.com/emilk/egui). Built and tested on 64-bit Windows.
+A free, open-source media encoder with a DTS-HD and Dolby Atmos audio suite built in. Grown out of
+[ChimeraCraft](https://github.com/Arrestis/ChimeraCraft); written in Rust with [egui](https://github.com/emilk/egui).
+
+![The media encoder](docs/media-encoder.png)
+
+The **HD Audio** tab recreates an HD audio authoring suite: Encoder, Dolby Atmos, StreamPlayer and StreamTools.
+
+![The HD Audio tab](docs/hd-audio.png)
+
+Not made or endorsed by DTS or Dolby.
 
 ## Run it
+
+There's no installer yet: install [Rust](https://rustup.rs), download this repository, and run this in its folder.
+Built and tested on 64-bit Windows only.
 
     cargo run                     # opens the window
     cargo test --workspace        # all tests
